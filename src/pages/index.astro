@@ -22,20 +22,20 @@ const sectionTitleClass = 'text-base font-medium text-secondary';
 ---
 
 <BaseLayout description={siteConfig.description} showAvatar>
-    <section class="mb-12">
+    <section class="mb-12 last:mb-8 sm:last:mb-10">
         <div class="mb-6 flex items-baseline justify-between gap-4">
             <h2 class={sectionTitleClass}><Localized zh="文章" /></h2>
         </div>
         {posts.length > 0 ? homePosts.map((post) => (
-            <PostPreview post={post} class="mb-8 sm:mb-10" headingLevel="h3" />
+            <PostPreview post={post} class="mb-8 last:mb-0 sm:mb-10" headingLevel="h3" />
         )) : <EmptyState message="暂无文章，敬请期待。" />}
     </section>
     {projects.length > 0 && (
-        <section class="mb-12">
+        <section class="mb-8 sm:mb-10">
             <div class="mb-6 flex items-baseline justify-between gap-4">
                 <h2 class={sectionTitleClass}><Localized zh="项目" /></h2>
             </div>
-            {homeProjects.map((project) => <ProjectPreview project={project} class="mb-8 sm:mb-10" headingLevel="h3" />)}
+            {homeProjects.map((project) => <ProjectPreview project={project} class="mb-8 last:mb-0 sm:mb-10" headingLevel="h3" />)}
         </section>
     )}
 </BaseLayout>

@@ -30,7 +30,7 @@ const size = siteConfig.postsPerPage ?? 8;
             <PostPreview post={post} class="mb-8 sm:mb-10" />
         </div>)}
         <p data-empty hidden={posts.length > 0} class="text-secondary"><Localized zh="暂无文章，敬请期待。" /></p>
-        <nav data-pagination class="mt-10 flex items-center gap-5 text-sm" aria-label="文章分页" hidden={page.lastPage <= 1}>
+        <nav data-pagination class="mt-10 mb-8 flex items-center gap-5 text-sm sm:mb-10" aria-label="文章分页" hidden={page.lastPage <= 1}>
             <button type="button" data-prev class="cursor-pointer disabled:opacity-40"><Localized zh="上一页" en="Previous" /></button>
             <span data-page-label></span>
             <button type="button" data-next class="cursor-pointer disabled:opacity-40"><Localized zh="下一页" en="Next" /></button>

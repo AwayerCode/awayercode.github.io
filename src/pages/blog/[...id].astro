@@ -34,7 +34,7 @@ const { Content, headings } = await render(post);
 
 <BaseLayout title={seo?.title ?? title} description={seo?.description ?? excerpt} image={seo?.image} pageType="article" showHeader={false}>
     <ReadingProgress />
-    <article class="relative mb-16 sm:mb-24" data-post-article>
+    <article class="relative mb-8 sm:mb-10" data-post-article>
         <header class="mb-8">
             <div class="post-meta" data-post-meta>
                 <FormattedDate date={publishDate} />
@@ -56,15 +56,14 @@ const { Content, headings } = await render(post);
         <div class="prose article-body max-w-none">
             <Content />
         </div>
-        <div class="mt-8 flex justify-end sm:mt-12">
+        <PostEnd>
             <button
                 type="button"
-                class="copy-article-button cursor-pointer border-0 bg-transparent p-0 font-sans text-sm text-[var(--muted)] underline-offset-4 transition-colors hover:text-main hover:underline"
+                class="copy-article-button shrink-0 cursor-pointer rounded-md border border-[var(--post-rule)] bg-transparent px-3 py-1.5 font-sans text-[13px] leading-none text-[var(--muted)] transition-colors hover:border-[var(--post-muted)] hover:text-main"
             >
                 <Localized zh="复制全文" en="Copy full text" />
             </button>
-        </div>
-        <PostEnd />
+        </PostEnd>
         <p class="sr-only" role="status" aria-live="polite" data-anchor-status></p>
     </article>
 </BaseLayout>
