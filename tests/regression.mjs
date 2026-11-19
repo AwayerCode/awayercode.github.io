@@ -96,14 +96,7 @@ try {
     assert.doesNotMatch(tocHtml, /class="[^"]*copy-article-button[^"]*"[\s\S]*?#/);
     assert.match(tocHtml, /copy-article-button/);
     assert.doesNotMatch(read('blog/entry-1/index.html'), /class="post-toc-rail/);
-    assert.doesNotMatch(read('blog/entry-1/index.html'), /<button[^>]*data-toc-fab|<dialog[^>]*data-toc-sheet/);
-    assert.match(tocHtml, /<button[^>]*data-toc-fab[^>]*aria-label="打开目录"/);
-    assert.match(tocHtml, /<dialog[^>]*data-toc-sheet[^>]*role="dialog"[^>]*aria-modal="true"/);
-    assert.match(tocHtml, /data-toc-close[^>]*aria-label="关闭目录"/);
-    const sheetHtml = tocHtml.slice(tocHtml.indexOf('<dialog'), tocHtml.indexOf('</dialog>'));
-    assert.match(sheetHtml, /href="#第一部分"[^>]*data-toc-link="第一部分"/);
-    assert.match(sheetHtml, /href="#子节-detail"/);
-    assert.doesNotMatch(sheetHtml, /href="#too-deep"/);
+    assert.doesNotMatch(tocHtml, /data-toc-fab|data-toc-sheet|toc-mobile/);
     const tocCss = readdirSync(join(temp, 'dist/_astro')).filter((f) => f.endsWith('.css')).map((f) => read(`_astro/${f}`)).join('\n');
     assert.match(tocCss, /\.post-toc-rail\[[^\]]+\]\{display:none\}/, 'TOC must be hidden on narrow screens');
     assert.match(tocCss, /@media\s*\(min-width:\s*1280px\)\{\.post-toc-rail\[[^\]]+\]\{display:block/, 'TOC shown only at >=1280px');
@@ -114,8 +107,6 @@ try {
     assert.match(tocCss, /\.post-toc-rail\[[^\]]+\]\{[^}]*margin:0 1\.75rem 0 0/, 'TOC rail margin must leave side-space headroom');
     assert.match(tocCss, /\.post-toc\[[^\]]+\]\{[^}]*padding:[^}]*\.625rem/, 'Sticky TOC keeps left padding so glyphs are not flush-clipped');
     assert.match(tocHtml, /class="post-toc[^"]*"[^>]*>\s*<p class="post-toc-title[^"]*"[\s\S]*?<nav class="post-toc-nav/, 'TOC title must sit outside the scrolling nav');
-    assert.match(tocCss, /@media\s*\(min-width:\s*1280px\)\{\.toc-mobile\[[^\]]+\]\{display:none\}/, 'Mobile TOC button hidden at >=1280px');
-    assert.match(tocCss, /safe-area-inset-bottom/);
     assert.match(tocCss, /\.heading-anchor/);
     assert.match(tocCss, /html\.dark\{[^}]*--bg-main:#0b0b0c/);
     assert.match(tocCss, /prefers-reduced-motion/);
