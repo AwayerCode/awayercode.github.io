@@ -3,7 +3,7 @@ import type { SiteConfig } from '../types';
 const siteConfig: SiteConfig = {
     website: 'https://awayercode.github.io',
     title: 'Awayer',
-    subtitle: 'Agents make it possible. Harness makes it reliable.',
+    subtitle: 'Models make it possible. Harness makes it reliable.',
     description: '一个以中文内容为主的博客与项目展示站点。',
     headerNavLinks: [
         {
