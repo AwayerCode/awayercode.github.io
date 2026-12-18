@@ -91,7 +91,7 @@ try {
     assert.match(tocHtml, /data-i18n-en="1 min read"/);
     assert.doesNotMatch(tocHtml, /—\s*END\s*—|「END」/);
     assert.match(tocHtml, /class="author-name[^"]*"[^>]*>Awayer</);
-    assert.match(tocHtml, /Agents make it possible\. Harness makes it reliable\./);
+    assert.match(tocHtml, /Models make it possible\. Harness makes it reliable\./);
     assert.doesNotMatch(tocHtml, /latest-posts|最新文章|Latest posts/);
     assert.doesNotMatch(tocHtml, /class="[^"]*copy-article-button[^"]*"[\s\S]*?#/);
     assert.match(tocHtml, /copy-article-button/);
