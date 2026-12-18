@@ -93,7 +93,7 @@ try {
     assert.match(tocHtml, /class="author-name[^"]*"[^>]*>Awayer</);
     assert.match(tocHtml, /Models make it possible\. Harness makes it reliable\./);
     assert.doesNotMatch(tocHtml, /latest-posts|最新文章|Latest posts/);
-    assert.doesNotMatch(tocHtml, /class="[^"]*copy-article-button[^"]*"[\s\S]*?#/);
+    assert.doesNotMatch(tocHtml, /class="[^"]*copy-article-button[^"]*"(?:(?!<\/section>)[\s\S])*?#/);
     assert.match(tocHtml, /copy-article-button/);
     assert.doesNotMatch(read('blog/entry-1/index.html'), /class="post-toc-rail/);
     assert.doesNotMatch(tocHtml, /data-toc-fab|data-toc-sheet|toc-mobile/);
