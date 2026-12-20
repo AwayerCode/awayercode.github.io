@@ -10,8 +10,5 @@ export default defineConfig({
     vite: {
         plugins: [tailwindcss()]
     },
-    integrations: [mdx(), sitemap()],
-    redirects: {
-        '/projects/harn': '/projects/reedharness/'
-    }
+    integrations: [mdx(), sitemap()]
 });
