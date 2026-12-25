@@ -13,7 +13,11 @@ const english: Record<string, string> = {
     '按标签浏览文章内容。': 'Browse posts by tag.',
     '一个以中文内容为主的博客与项目展示站点。': 'A personal blog and project showcase.',
     '分享': 'Share', '复制链接': 'Copy link', '已复制': 'Copied',
-    '复制失败，请重试': 'Copy failed. Try again.', '主导航': 'Main navigation', '分页': 'Pagination'
+    '复制失败，请重试': 'Copy failed. Try again.', '主导航': 'Main navigation', '分页': 'Pagination',
+    '标签筛选': 'Filter by tag', '文章分页': 'Post pagination',
+    '上一页': 'Previous', '下一页': 'Next',
+    '页面不存在': 'Page not found', '返回首页': 'Back to home',
+    '你访问的页面不存在或已被移动。': 'The page you are looking for does not exist or has been moved.'
 };
 export const translate = (text: string) => english[text] ?? text;
 export const i18n = (zh: string, en = translate(zh), attribute?: string) => ({

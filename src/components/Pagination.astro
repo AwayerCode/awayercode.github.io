@@ -6,35 +6,40 @@ type Props = { page: Pick<ArchivePage<unknown>, 'url' | 'currentPage' | 'lastPag
 
 import ArrowLeft from '../assets/icons/arrow-left.svg';
 import ArrowRight from '../assets/icons/arrow-right.svg';
-import IconButton from './IconButton.astro';
 
 const { page, class: className } = Astro.props;
 ---
 
-<nav aria-label="分页" {...i18n("分页", undefined, "aria-label")} class:list={['relative px-12 py-2 text-center', className]}>
+<nav aria-label="分页" {...i18n("分页", undefined, "aria-label")} class:list={['flex items-center justify-between gap-4 py-2 text-sm', className]}>
     {
-        page.url.prev && (
-            <IconButton
-                class="absolute top-1/2 left-0 -translate-y-1/2"
+        page.url.prev ? (
+            <a
+                class="quiet-link inline-flex items-center gap-1.5"
                 href={page.url.prev}
                 aria-label={`前往第 ${page.currentPage - 1} 页，共 ${page.lastPage} 页`}
                 {...i18n(`前往第 ${page.currentPage - 1} 页，共 ${page.lastPage} 页`, `Go to page ${page.currentPage - 1} of ${page.lastPage}`, "aria-label")}
             >
-                <ArrowLeft class="h-5 w-5 fill-current" />
-            </IconButton>
+                <ArrowLeft class="h-4 w-4 fill-current" aria-hidden="true" />
+                <Localized zh="上一页" en="Previous" />
+            </a>
+        ) : (
+            <span />
         )
     }
-    <span class="text-sm" aria-current="page"><Localized zh={`第 ${page.currentPage} 页，共 ${page.lastPage} 页`} en={`Page ${page.currentPage} of ${page.lastPage}`} /></span>
+    <span class="text-xs text-muted" aria-current="page"><Localized zh={`第 ${page.currentPage} 页，共 ${page.lastPage} 页`} en={`Page ${page.currentPage} of ${page.lastPage}`} /></span>
     {
-        page.url.next && (
-            <IconButton
-                class="absolute top-1/2 right-0 -translate-y-1/2"
+        page.url.next ? (
+            <a
+                class="quiet-link inline-flex items-center gap-1.5"
                 href={page.url.next}
                 aria-label={`前往第 ${page.currentPage + 1} 页，共 ${page.lastPage} 页`}
                 {...i18n(`前往第 ${page.currentPage + 1} 页，共 ${page.lastPage} 页`, `Go to page ${page.currentPage + 1} of ${page.lastPage}`, "aria-label")}
             >
-                <ArrowRight class="h-5 w-5 fill-current" />
-            </IconButton>
+                <Localized zh="下一页" en="Next" />
+                <ArrowRight class="h-4 w-4 fill-current" aria-hidden="true" />
+            </a>
+        ) : (
+            <span />
         )
     }
 </nav>

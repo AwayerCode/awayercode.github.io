@@ -9,14 +9,14 @@ import siteConfig from '../data/site-config';
 const navLinks = siteConfig.headerNavLinks ?? [];
 ---
 
-<nav class="relative mx-auto w-full max-w-3xl min-h-10 pt-4 pb-8 sm:min-h-14 sm:pb-12 md:pt-8" aria-label="主导航" {...i18n("主导航", undefined, "aria-label")}>
+<nav class="mx-auto flex w-full max-w-3xl items-center justify-between gap-2 min-h-10 pt-4 pb-8 sm:min-h-14 sm:pb-12 md:pt-8" aria-label="主导航" {...i18n("主导航", undefined, "aria-label")}>
     {
         navLinks.length > 0 && (
-            <ul class="site-tabs flex max-w-[calc(100%-5.5rem)] flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5 md:gap-x-6">
+            <ul class="site-tabs flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5 md:gap-x-6">
                 {navLinks.map((link) => (
-                    <li class="py-1">
+                    <li class="py-1 shrink-0">
                         <NavLink
-                            class="text-main font-sans text-[14px] hover:underline hover:decoration-1 hover:underline-offset-[3px] sm:text-[15px] md:text-base"
+                            class="text-main whitespace-nowrap font-sans text-[13.5px] hover:underline hover:decoration-1 hover:underline-offset-[3px] sm:text-[15px] md:text-base"
                             href={link.href}
                         >
                             <Localized zh={link.text} />
@@ -26,7 +26,7 @@ const navLinks = siteConfig.headerNavLinks ?? [];
             </ul>
         )
     }
-    <div class="absolute top-4 right-0 z-10 flex items-center gap-2 md:top-8">
+    <div class="flex shrink-0 items-center gap-1 sm:gap-2">
         <LanguageToggle />
         <ThemeToggle />
     </div>

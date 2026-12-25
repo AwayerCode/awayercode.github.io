@@ -1,5 +1,6 @@
 ---
 import Localized from './Localized.astro';
+import { i18n } from '../utils/i18n';
 import type { ArchivePage } from '../utils/archive-utils';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import PostPreview from './PostPreview.astro';
@@ -17,9 +18,9 @@ const size = siteConfig.postsPerPage ?? 8;
 
 <BaseLayout title="文章" description="浏览全部博客文章。" showHeader={false}>
     <blog-filter data-size={size} data-page={page.currentPage}>
-        <header class="mb-10 sm:mb-12">
-            <h1 class="font-sans text-2xl leading-tight font-semibold sm:text-[28px]"><Localized zh="文章" /></h1>
-            {tags.length > 0 && <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="标签筛选">
+        <header class="mb-8 sm:mb-10">
+            <h1 class="font-sans text-2xl leading-[1.35] font-semibold sm:text-[28px]"><Localized zh="文章" /></h1>
+            {tags.length > 0 && <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="标签筛选" {...i18n("标签筛选", undefined, "aria-label")}>
                 {tags.map(tag => <button type="button" class="tag-chip" data-tag={tag.id} aria-pressed="false">
                     <span>{tag.name}</span>
                 </button>)}
@@ -29,8 +30,8 @@ const size = siteConfig.postsPerPage ?? 8;
         {posts.map((post, index) => <div data-post data-tags={JSON.stringify((post.data.tags ?? []).map(slugify))} hidden={index < (page.currentPage - 1) * size || index >= page.currentPage * size}>
             <PostPreview post={post} class="mb-8 sm:mb-10" />
         </div>)}
-        <p data-empty hidden={posts.length > 0} class="text-secondary"><Localized zh="暂无文章，敬请期待。" /></p>
-        <nav data-pagination class="mt-10 mb-8 flex items-center gap-5 text-sm sm:mb-10" aria-label="文章分页" hidden={page.lastPage <= 1}>
+        <div data-empty hidden={posts.length > 0} class="rounded-lg border border-dashed border-main/15 px-5 py-6 text-sm leading-normal text-secondary"><Localized zh="暂无文章，敬请期待。" /></div>
+        <nav data-pagination class="mt-10 mb-8 flex items-center gap-5 text-sm sm:mb-10" aria-label="文章分页" {...i18n("文章分页", undefined, "aria-label")} hidden={page.lastPage <= 1}>
             <button type="button" data-prev class="cursor-pointer disabled:opacity-40"><Localized zh="上一页" en="Previous" /></button>
             <span data-page-label></span>
             <button type="button" data-next class="cursor-pointer disabled:opacity-40"><Localized zh="下一页" en="Next" /></button>
@@ -40,7 +41,7 @@ const size = siteConfig.postsPerPage ?? 8;
 
 <style>
     blog-filter { display: block; }
-    .tag-chip { display: inline-flex; align-items: center; padding: 3px 8px; max-width: 100%; border: 1px solid transparent; border-radius: 10px; color: var(--secondary); background: var(--bg-muted); font-family: inherit; font-size: 14px; line-height: 20px; cursor: pointer; transition: color 150ms, background-color 150ms, border-color 150ms; }
+    .tag-chip { display: inline-flex; align-items: center; padding: 3px 9px; max-width: 100%; border: 1px solid transparent; border-radius: 6px; color: var(--secondary); background: var(--bg-muted); font-family: inherit; font-size: 13.5px; line-height: 20px; cursor: pointer; transition: color 150ms, background-color 150ms, border-color 150ms; }
     .tag-chip span { overflow-wrap: anywhere; text-align: left; }
     .tag-chip[aria-pressed='true'] { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
     @media (hover: hover) {
@@ -72,7 +73,7 @@ const size = siteConfig.postsPerPage ?? 8;
                 this.querySelector<HTMLElement>('[data-empty]')!.hidden = matches.length > 0;
                 this.querySelector<HTMLElement>('[data-pagination]')!.hidden = total <= 1;
                 this.querySelector('[data-page-label]')!.textContent = `${current} / ${total}`;
-                this.querySelector('[data-status]')!.textContent = `${matches.length} ${document.documentElement.lang.startsWith('zh') ? '篇文章' : 'articles'}`;
+                this.querySelector('[data-status]')!.textContent = `${matches.length} ${document.documentElement.lang.startsWith('zh') ? '篇文章' : matches.length === 1 ? 'post' : 'posts'}`;
                 prev.disabled = current === 1;
                 next.disabled = current === total;
             };

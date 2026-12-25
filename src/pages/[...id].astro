@@ -20,12 +20,14 @@ const { page } = Astro.props;
 const { title, seo } = page.data;
 const { Content } = await render(page);
 const hasContent = Boolean(page.body?.trim());
+const pageTitle = page.id === 'about' && !seo?.title ? '关于我' : (seo?.title ?? title);
+const pageTitleEn = page.id === 'about' && !seo?.title ? 'About Me' : undefined;
 ---
 
-<BaseLayout title={seo?.title ?? title} description={seo?.description} image={seo?.image} showHeader={false}>
+<BaseLayout title={pageTitle} titleEn={pageTitleEn} description={seo?.description} image={seo?.image} showHeader={false}>
     <article class="mb-8 sm:mb-10">
-        <header class="mb-8">
-            <h1 class="font-sans text-2xl leading-[1.4] font-semibold sm:text-[28px]">{page.id === "about" ? <Localized zh="关于我" /> : title}</h1>
+        <header class="mb-8 sm:mb-10">
+            <h1 class="font-sans text-2xl leading-[1.35] font-semibold sm:text-[28px]">{page.id === "about" ? <Localized zh="关于我" /> : title}</h1>
         </header>
         {
             hasContent ? (

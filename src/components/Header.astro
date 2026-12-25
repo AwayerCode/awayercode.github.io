@@ -48,6 +48,6 @@ const titleClass = 'text-[28px] leading-tight font-semibold';
 </header>
 
 <style>
-    .hero-avatar { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 9999px; object-fit: cover; image-rendering: pixelated; box-shadow: 0 0 0 1px #e5e5e5; }
-    :global(html.dark) .hero-avatar { box-shadow: 0 0 0 1px #2a2a2a; }
+    .hero-avatar { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 9999px; object-fit: cover; image-rendering: pixelated; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-main) 12%, transparent); }
+    :global(html.dark) .hero-avatar { filter: brightness(0.92); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-main) 14%, transparent); }
 </style>
