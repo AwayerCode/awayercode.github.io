@@ -8,13 +8,9 @@ const { title, description } = project.data;
 const TitleTag = headingLevel;
 ---
 
-<a class:list={['group block', className]} href={`/projects/${project.id}/`}>
+<a class:list={['project-row group block py-3.5 sm:py-4', className]} href={`/projects/${project.id}/`}>
     <div class="min-w-0">
-        <TitleTag
-            class="preview-title"
-        >
-            {title}
-        </TitleTag>
-        {description && <div class="mt-2.5 text-base leading-[1.7] text-secondary">{description}</div>}
+        <TitleTag class="font-sans text-[15.5px] leading-snug font-medium text-main decoration-1 underline-offset-4 group-hover:underline sm:text-base">{title}</TitleTag>
+        {description && <p class="mt-1 mb-0 text-[14px] leading-relaxed text-secondary">{description}</p>}
     </div>
 </a>

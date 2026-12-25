@@ -46,9 +46,11 @@ const { Content } = await render(project);
     {
         (prevProject || nextProject) && (
             <div class="mt-12 mb-8 sm:mt-16 sm:mb-10">
-                <h2 class="mb-6 font-sans text-xl font-semibold sm:mb-8 sm:text-2xl"><Localized zh="继续阅读" /></h2>
-                {nextProject && <ProjectPreview project={nextProject} class="mb-8 last:mb-0 sm:mb-10" headingLevel="h3" />}
-                {prevProject && <ProjectPreview project={prevProject} class="mb-8 last:mb-0 sm:mb-10" headingLevel="h3" />}
+                <h2 class="mb-3 font-sans text-base font-medium text-secondary"><Localized zh="继续阅读" /></h2>
+                <div class="post-list">
+                    {nextProject && <ProjectPreview project={nextProject} headingLevel="h3" />}
+                    {prevProject && <ProjectPreview project={prevProject} headingLevel="h3" />}
+                </div>
             </div>
         )
     }

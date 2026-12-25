@@ -36,10 +36,12 @@ const sectionTitleClass = 'text-base font-medium text-secondary';
     </section>
     {projects.length > 0 && (
         <section class="mb-8 sm:mb-10">
-            <div class="mb-6 flex items-baseline justify-between gap-4">
+            <div class="mb-3 flex items-baseline justify-between gap-4">
                 <h2 class={sectionTitleClass}><Localized zh="项目" /></h2>
             </div>
-            {homeProjects.map((project) => <ProjectPreview project={project} class="mb-8 last:mb-0 sm:mb-10" headingLevel="h3" />)}
+            <div class="post-list">
+                {homeProjects.map((project) => <ProjectPreview project={project} headingLevel="h3" />)}
+            </div>
         </section>
     )}
 </BaseLayout>

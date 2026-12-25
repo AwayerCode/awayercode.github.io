@@ -20,7 +20,9 @@ const portfolio = page.data;
     {
         portfolio.length > 0 ? (
             <>
-                {portfolio.map((project) => <ProjectPreview project={project} class="mb-8 sm:mb-10" />)}
+                <div class="post-list">
+                    {portfolio.map((project) => <ProjectPreview project={project} />)}
+                </div>
                 {page.lastPage > 1 && <Pagination page={page} class="mt-10 mb-8 sm:mt-12 sm:mb-10" />}
             </>
         ) : (
