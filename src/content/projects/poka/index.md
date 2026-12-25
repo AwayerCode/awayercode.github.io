@@ -1,6 +1,6 @@
 ---
 title: "Poka"
-description: "面向软件工程四阶段的无状态校验 CLI，只消费标准文件，用代码门禁守住设计与实现边界。"
+description: "面向软件工程 Method 的无状态校验 CLI，只消费标准文件，用代码门禁守住设计与实现边界。"
 publishDate: 2026-12-24
 isFeatured: true
 ---
@@ -46,7 +46,7 @@ isFeatured: true
 
 `Poka` 打包为静态单二进制，不需要后台常驻服务，也不发明专有 DSL。它同时面向人与 Agent 设计，既能输出可读诊断和离线架构视图，也能通过 `--json` 和确定退出码直接接入 CI 或 Agent 循环。
 
-它和 [Andon](/projects/andon/) 的分工很清晰。`Andon` 负责任务流转、并发调度与合并门禁，`Poka` 负责仓库内部从设计规格到代码与发布的一致性核对。
+它和 [Andon](/projects/andon/) 的分工很清晰。`Andon` 负责 GitHub Data 规则、角色边界与合并门禁，`Poka` 负责仓库内部从设计规格到代码与发布的一致性核对。
 
 ## 当前状态
 
