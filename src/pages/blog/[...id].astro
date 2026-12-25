@@ -34,7 +34,7 @@ const { Content, headings } = await render(post);
 
 <BaseLayout title={seo?.title ?? title} description={seo?.description ?? excerpt} image={seo?.image} pageType="article" showHeader={false}>
     <ReadingProgress />
-    <article class="relative mb-8 sm:mb-10" data-post-article>
+    <article class="relative mb-4 sm:mb-6" data-post-article>
         <header class="mb-8">
             <div class="post-meta" data-post-meta>
                 <FormattedDate date={publishDate} />
@@ -57,10 +57,14 @@ const { Content, headings } = await render(post);
             <Content />
         </div>
         <PostEnd>
-            <button
-                type="button"
-                class="copy-article-button shrink-0 cursor-pointer rounded-md border border-[var(--post-rule)] bg-transparent px-3 py-1.5 font-sans text-[13px] leading-none text-[var(--muted)] transition-colors hover:border-[var(--post-muted)] hover:text-main"
-            >
+            <button type="button" class="copy-article-button">
+                <svg class="copy-icon-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <svg class="copy-icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
                 <Localized zh="复制全文" en="Copy full text" />
             </button>
         </PostEnd>
@@ -101,12 +105,17 @@ const { Content, headings } = await render(post);
                 const body = article?.querySelector<HTMLElement>('.article-body')?.innerText;
                 if (!title || !body) throw new Error('Article content unavailable');
                 await navigator.clipboard.writeText(`${title}\n\n${body}`);
+                button.classList.add('is-copied');
                 show('已复制', 'Copied');
             } catch {
+                button.classList.remove('is-copied');
                 show('复制失败，请重试', 'Copy failed. Try again.');
             }
             clearTimeout(resetLabel);
-            resetLabel = setTimeout(() => show('复制全文', 'Copy full text'), 2500);
+            resetLabel = setTimeout(() => {
+                button.classList.remove('is-copied');
+                show('复制全文', 'Copy full text');
+            }, 2500);
         }
     });
 </script>

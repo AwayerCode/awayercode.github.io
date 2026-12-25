@@ -71,6 +71,66 @@ html:lang(zh-CN) [data-post-article] h1, html:lang(zh-CN) [data-post-article] .a
 [data-post-article] .article-body blockquote p { margin: 0; }
 [data-post-article] .article-body blockquote p + p { margin-top: 0.75em; }
 
+/* Symmetrical 3-column desktop grid: keeps article header, body, and PostEnd on the exact viewport center axis */
+@media (min-width: 1280px) {
+    html:has([data-post-article]) main {
+        max-width: none;
+    }
+    [data-post-article] {
+        --post-measure: 48rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, var(--post-measure)) minmax(0, 1fr);
+        align-items: start;
+    }
+    [data-post-article] > header,
+    [data-post-article] > .article-body,
+    [data-post-article] > .post-end,
+    [data-post-article] > [data-anchor-status] {
+        grid-column: 2;
+        min-width: 0;
+    }
+}
+
+/* Minimal borderless "Copy full text" action in PostEnd */
+.copy-article-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    padding: 0.375rem 0.5rem;
+    margin-right: -0.5rem;
+    font-family: var(--font-post);
+    font-size: 13px;
+    line-height: 1;
+    color: var(--post-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+.copy-article-button:hover,
+.copy-article-button:focus-visible {
+    color: var(--post-ink);
+    background-color: color-mix(in srgb, var(--post-ink) 6%, transparent);
+}
+.copy-article-button:focus-visible {
+    outline: 2px solid var(--post-accent);
+    outline-offset: 2px;
+}
+.copy-article-button.is-copied {
+    color: var(--post-accent);
+}
+.copy-article-button .copy-icon-check {
+    display: none;
+}
+.copy-article-button.is-copied .copy-icon-copy {
+    display: none;
+}
+.copy-article-button.is-copied .copy-icon-check {
+    display: block;
+}
+
 /* Article images: soft theme-aware placeholder + gentle shimmer while loading + smooth fade-in */
 [data-post-article] .article-body img {
     border-radius: 8px;
@@ -109,7 +169,8 @@ html:lang(zh-CN) [data-post-article] h1, html:lang(zh-CN) [data-post-article] .a
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .heading-anchor { transition: none; }
+    .heading-anchor,
+    .copy-article-button { transition: none; }
     [data-post-article] .article-body img { transition: none; }
     [data-post-article] .article-body img.img-loading { animation: none; background-image: none; opacity: 1; }
 }
