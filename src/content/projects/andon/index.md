@@ -5,8 +5,6 @@ publishDate: 2026-12-25
 isFeatured: true
 ---
 
-![Andon](./cover.jpg)
-
 `Andon` 是一个用 Go 编写的无状态 GitHub Data 规则与多角色协作 CLI，用来守住多角色 Agent 与人类工程师在同一仓库协作时的确定性边界。
 
 它不在本地保存任务状态、缓存或锁文件，只依赖 `git` 和 `gh`。GitHub 上的 Issues、PRs、Reviews、Comments 与 CI 结果就是唯一的持久化事实仓库（Data），人和 Agent 面向同一份数据协作。

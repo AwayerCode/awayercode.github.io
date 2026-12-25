@@ -5,8 +5,6 @@ publishDate: 2026-12-24
 isFeatured: true
 ---
 
-![Poka](./cover.jpg)
-
 `Poka` 是一个用 Go 编写的无状态软件工程校验 CLI。它只做确定性的格式检查、架构边界核对与离线可视化，不生成业务内容，也不持有任何运行状态。
 
 所有输入都采用通用标准文件，包括 Markdown、YAML、Prisma / SQL、OpenAPI 与 HTML。即使以后从仓库里移走 `Poka`，剩下的文档、设计规格和业务代码依然独立可读，不会被私有格式绑定。
