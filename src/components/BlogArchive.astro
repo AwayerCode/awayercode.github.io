@@ -27,9 +27,11 @@ const size = siteConfig.postsPerPage ?? 8;
             </div>}
         </header>
         <p data-status class="sr-only" role="status" aria-live="polite"></p>
-        {posts.map((post, index) => <div data-post data-tags={JSON.stringify((post.data.tags ?? []).map(slugify))} hidden={index < (page.currentPage - 1) * size || index >= page.currentPage * size}>
-            <PostPreview post={post} class="mb-8 sm:mb-10" />
-        </div>)}
+        <div class="post-list">
+            {posts.map((post, index) => <div data-post data-tags={JSON.stringify((post.data.tags ?? []).map(slugify))} hidden={index < (page.currentPage - 1) * size || index >= page.currentPage * size}>
+                <PostPreview post={post} />
+            </div>)}
+        </div>
         <div data-empty hidden={posts.length > 0} class="rounded-lg border border-dashed border-main/15 px-5 py-6 text-sm leading-normal text-secondary"><Localized zh="暂无文章，敬请期待。" /></div>
         <nav data-pagination class="mt-10 mb-8 flex items-center gap-5 text-sm sm:mb-10" aria-label="文章分页" {...i18n("文章分页", undefined, "aria-label")} hidden={page.lastPage <= 1}>
             <button type="button" data-prev class="cursor-pointer disabled:opacity-40"><Localized zh="上一页" en="Previous" /></button>

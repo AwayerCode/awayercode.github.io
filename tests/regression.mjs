@@ -82,9 +82,15 @@ try {
         assert.match(nav(read(`${collection}/index.html`), `/${collection}`), /aria-current="page"/);
     }
     const tocFile = join(temp, 'src/content/blog/toc-fixture.md');
-    writeFileSync(tocFile, '---\ntitle: "TOC fixture"\npublishDate: 2026-05-23\n---\n\n## 第一部分\n\nA\n\n### 子节 Detail\n\nB\n\n#### Too deep\n\nC\n');
+    writeFileSync(tocFile, '---\ntitle: "TOC fixture"\nexcerpt: "FixtureExcerptOnlyForMetaAndLlms"\npublishDate: 2026-05-23\n---\n\n## 第一部分\n\nA\n\n### 子节 Detail\n\nB\n\n#### Too deep\n\nC\n');
     build();
+    const blogListHtml = read('blog/index.html');
+    assert.match(blogListHtml, /class="post-list"/);
+    assert.match(blogListHtml, /class="post-row\b[^>]*>[\s\S]*?>\s*TOC fixture\s*<[\s\S]*?>\s*2026-05-23\s*<\/time>/);
+    assert.doesNotMatch(blogListHtml, /FixtureExcerptOnlyForMetaAndLlms/, 'Blog list must not render post excerpts');
+    assert.doesNotMatch(read('index.html'), /FixtureExcerptOnlyForMetaAndLlms/, 'Homepage post list must not render post excerpts');
     const tocHtml = read('blog/toc-fixture/index.html');
+    assert.match(tocHtml, /FixtureExcerptOnlyForMetaAndLlms/, 'Post detail meta description must still keep excerpt');
     assert.match(tocHtml, /data-reading-progress/);
     assert.match(tocHtml, /<nav[^>]*aria-label="[^"]*"/);
     assert.match(tocHtml, /href="#第一部分"[^>]*data-toc-link="第一部分"/);

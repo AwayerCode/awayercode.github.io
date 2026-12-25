@@ -1,35 +1,22 @@
 ---
-import Localized from './Localized.astro';
 import { type CollectionEntry } from 'astro:content';
-import FormattedDate from './FormattedDate.astro';
+import { formatIsoDate } from '../utils/llms-utils';
 
 type Props = { post: CollectionEntry<'blog'>; class?: string; headingLevel?: 'h2' | 'h3' };
 
 const { post, class: className, headingLevel = 'h2' } = Astro.props;
-const { title, publishDate, updatedDate, excerpt } = post.data;
+const { title, publishDate } = post.data;
 const TitleTag = headingLevel;
+const isoDate = formatIsoDate(publishDate);
 ---
 
-<a class:list={['group block', className]} href={`/blog/${post.id}/`}>
-    <div class="min-w-0">
-        <TitleTag
-            class="preview-title"
-        >
-            {title}
-        </TitleTag>
-        <div class="mt-1.5 text-[13px] leading-normal text-muted">
-            <FormattedDate date={publishDate} />
-            {
-                updatedDate && (
-                    <>
-                        {' '}
-                        <span>
-                            <Localized zh="（更新于 " en="(Updated " /><FormattedDate date={updatedDate} /><Localized zh="）" en=")" />
-                        </span>
-                    </>
-                )
-            }
-        </div>
-        {excerpt && <div class="mt-2.5 text-base leading-[1.7] text-secondary">{excerpt}</div>}
-    </div>
+<a
+    class:list={[
+        'post-row group flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:py-3.5',
+        className
+    ]}
+    href={`/blog/${post.id}/`}
+>
+    <TitleTag class="min-w-0 font-sans text-[15.5px] leading-snug font-normal text-main decoration-1 underline-offset-4 group-hover:underline sm:text-base sm:font-[450]">{title}</TitleTag>
+    <time class="shrink-0 font-mono text-[13px] text-secondary tabular-nums whitespace-nowrap" datetime={publishDate.toISOString()}>{isoDate}</time>
 </a>
