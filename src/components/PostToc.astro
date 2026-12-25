@@ -45,7 +45,7 @@ const items = Astro.props.headings.filter((h) => (h.depth === 2 || h.depth === 3
          * Rail sits in column 1 of the symmetrical 3-column article grid, right-aligned
          * next to the centered max-w-3xl reading column while column 3 mirrors it.
          */
-        .post-toc-rail { display: block; grid-column: 1; grid-row: 1 / 5; justify-self: end; align-self: stretch; width: 12.5rem; margin: 0 1.75rem 0 0; }
+        .post-toc-rail { display: block; grid-column: 1; grid-row: 1 / 4; justify-self: end; align-self: stretch; width: 12.5rem; margin: 0 1.75rem 0 0; }
         .post-toc { position: sticky; top: 2.5rem; max-height: calc(100vh - 5rem); display: flex; flex-direction: column; overflow: visible; box-sizing: border-box; padding: 0.125rem 0.25rem 0.25rem 0.625rem; }
         .post-toc-nav { min-height: 0; flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
     }

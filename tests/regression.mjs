@@ -90,11 +90,10 @@ try {
     assert.match(tocHtml, /data-post-meta[\s\S]*?<time[\s\S]*?data-reading-time="1"[\s\S]*?约 1 分钟[\s\S]*?<h1/);
     assert.match(tocHtml, /data-i18n-en="1 min read"/);
     assert.doesNotMatch(tocHtml, /—\s*END\s*—|「END」/);
-    assert.match(tocHtml, /class="author-name[^"]*"[^>]*>Awayer</);
-    assert.match(tocHtml, /Models make it possible\. Harness makes it reliable\./);
+    assert.doesNotMatch(tocHtml, /class="post-end|class="author-card|class="author-name/);
     assert.doesNotMatch(tocHtml, /latest-posts|最新文章|Latest posts/);
-    assert.doesNotMatch(tocHtml, /class="[^"]*copy-article-button[^"]*"(?:(?!<\/section>)[\s\S])*?#/);
-    assert.match(tocHtml, /copy-article-button/);
+    assert.match(tocHtml, /post-meta-bar[\s\S]*?data-post-meta[\s\S]*?copy-article-button[\s\S]*?<h1/);
+    assert.doesNotMatch(tocHtml, /class="[^"]*copy-article-button[^"]*"(?:(?!<\/button>)[\s\S])*?#/);
     assert.doesNotMatch(read('blog/entry-1/index.html'), /class="post-toc-rail/);
     assert.doesNotMatch(tocHtml, /data-toc-fab|data-toc-sheet|toc-mobile/);
     const tocCss = readdirSync(join(temp, 'dist/_astro')).filter((f) => f.endsWith('.css')).map((f) => read(`_astro/${f}`)).join('\n');
