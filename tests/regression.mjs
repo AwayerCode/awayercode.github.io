@@ -86,6 +86,7 @@ try {
     build();
     const blogListHtml = read('blog/index.html');
     assert.match(blogListHtml, /class="post-list"/);
+    assert.match(blogListHtml, /<button[^>]*data-tag-all[^>]*aria-pressed="true"[^>]*>[\s\S]*?全部/);
     assert.match(blogListHtml, /class="post-row\b[^>]*>[\s\S]*?>\s*TOC fixture\s*<[\s\S]*?>\s*2026-05-23\s*<\/time>/);
     assert.doesNotMatch(blogListHtml, /FixtureExcerptOnlyForMetaAndLlms/, 'Blog list must not render post excerpts');
     assert.doesNotMatch(read('index.html'), /FixtureExcerptOnlyForMetaAndLlms/, 'Homepage post list must not render post excerpts');

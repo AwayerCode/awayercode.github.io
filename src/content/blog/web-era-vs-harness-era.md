@@ -1,11 +1,11 @@
 ---
-title: "Web 时代与 Harness 时代的两种工程思维"
+title: "从 Web 工程到 Harness 工程"
 excerpt: "软件开发的目标正在从给人造操作应用，切换为造 Harness 让长任务和集群任务代替人直接交付结果。"
 publishDate: 2026-12-24
 isFeatured: true
 tags: ["AI Native", "Harness"]
 seo:
-  title: "Web 时代与 Harness 时代的两种工程思维"
+  title: "从 Web 工程到 Harness 工程"
   description: "同样一批软件工程基本功，放在给人写页面的应用开发里持续贬值，放到让长任务和集群任务稳定交付的 Harness 工程里全是真难点。"
   image:
     src: "../../assets/blog/web-era-vs-harness-era/cover.jpg"

@@ -1,11 +1,11 @@
 ---
-title: "一个主 Bot + Projects：砍掉多 Bot 噱头与机器层的两层管理方式"
+title: "为什么只需要一个主 Bot"
 excerpt: "不需要养一堆拟人化子 Bot，也不该把机器放进管理层。最低摩擦的结构只有两层：一个主 Bot 直接管所有项目，具体执行交给按需拉起的 Worker。"
 publishDate: 2026-12-20
 isFeatured: false
 tags: ["AI Native", "Agent"]
 seo:
-  title: "一个主 Bot + Projects：砍掉多 Bot 噱头与机器层的两层管理方式"
+  title: "为什么只需要一个主 Bot"
   description: "从多机多项目并行研发的真实踩坑出发，说明为什么两层结构（主 Bot 管理层 + 按需 Worker 执行层）比多 Bot 和三层架构更顺手。"
   image:
     src: "../../assets/blog/one-bot-and-projects/cover.jpg"

@@ -1,11 +1,11 @@
 ---
-title: "传统公司转型 AI-Native 难：缺的是版本化数据与规则，不是 RAG"
+title: "别用 RAG 替代数据与规则"
 excerpt: "在需要修改业务状态、交付真实结果的工作流里，知识库和 RAG 解决不了受控写入和并发协作，反而会拖死真正该建的数据与规则系统。"
 publishDate: 2026-12-23
 isFeatured: false
 tags: ["AI Native", "Data"]
 seo:
-  title: "传统公司转型 AI-Native 难：缺的是版本化数据与规则，不是 RAG"
+  title: "别用 RAG 替代数据与规则"
   description: "对照 GitHub 支撑高自主软件研发的底层机制，拆解为什么知识库和 RAG 无法替代面向人机协作的数据、权限与工作流系统。"
   image:
     src: "../../assets/blog/why-rag-fails-without-data-layer/cover.jpg"

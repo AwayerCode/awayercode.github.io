@@ -21,6 +21,9 @@ const size = siteConfig.postsPerPage ?? 8;
         <header class="mb-8 sm:mb-10">
             <h1 class="font-sans text-2xl leading-[1.35] font-semibold sm:text-[28px]"><Localized zh="文章" /></h1>
             {tags.length > 0 && <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="标签筛选" {...i18n("标签筛选", undefined, "aria-label")}>
+                <button type="button" class="tag-chip" data-tag-all aria-pressed="true">
+                    <Localized zh="全部" en="All" />
+                </button>
                 {tags.map(tag => <button type="button" class="tag-chip" data-tag={tag.id} aria-pressed="false">
                     <span>{tag.name}</span>
                 </button>)}
@@ -58,6 +61,7 @@ const size = siteConfig.postsPerPage ?? 8;
 <script>
     class BlogFilter extends HTMLElement {
         connectedCallback() {
+            const allChip = this.querySelector<HTMLButtonElement>('[data-tag-all]');
             const chips = [...this.querySelectorAll<HTMLButtonElement>('[data-tag]')];
             const posts = [...this.querySelectorAll<HTMLElement>('[data-post]')];
             const size = Number(this.dataset.size);
@@ -71,6 +75,7 @@ const size = siteConfig.postsPerPage ?? 8;
                 current = Math.max(1, Math.min(current, total));
                 const visible = new Set(matches.slice((current - 1) * size, current * size));
                 posts.forEach(post => post.hidden = !visible.has(post));
+                allChip?.setAttribute('aria-pressed', String(!selected));
                 chips.forEach(chip => chip.setAttribute('aria-pressed', String(selected === chip.dataset.tag)));
                 this.querySelector<HTMLElement>('[data-empty]')!.hidden = matches.length > 0;
                 this.querySelector<HTMLElement>('[data-pagination]')!.hidden = total <= 1;
@@ -95,6 +100,11 @@ const size = siteConfig.postsPerPage ?? 8;
                 history.pushState(null, '', url);
                 render();
             };
+            allChip?.addEventListener('click', () => {
+                selected = undefined;
+                current = 1;
+                update();
+            });
             chips.forEach(chip => chip.addEventListener('click', () => {
                 const tag = chip.dataset.tag!;
                 selected = selected === tag ? undefined : tag;

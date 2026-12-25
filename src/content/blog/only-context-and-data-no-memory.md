@@ -1,11 +1,11 @@
 ---
-title: "没有独立的 Agent 记忆：只有 Context 与持久化 Data"
+title: "没有 Agent 记忆，只有 Context 与 Data"
 excerpt: "Agent 记忆是一个拟人化的伪概念。系统里只有当前窗口里的 Context 和外部持久化的 Data，所谓记忆管理本质上是多级存储调度与异步 ETL。"
 publishDate: 2026-12-22
 isFeatured: false
 tags: ["AI Native", "Agent"]
 seo:
-  title: "没有独立的 Agent 记忆：只有 Context 与持久化 Data"
+  title: "没有 Agent 记忆，只有 Context 与 Data"
   description: "剥掉拟人化包装，用计算机体系结构的多级存储视角看清 Agent 的 Context、持久化 Data 与异步 ETL 本质。"
   image:
     src: "../../assets/blog/only-context-and-data-no-memory/cover.jpg"
