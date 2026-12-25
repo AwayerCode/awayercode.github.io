@@ -1,35 +1,25 @@
 ---
-import Localized from '../../components/Localized.astro';
 import { type CollectionEntry, getCollection, render } from 'astro:content';
-import ProjectPreview from '../../components/ProjectPreview.astro';
 import { validateContentId } from '../../utils/archive-utils';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { hasContentFiles } from '../../utils/content-files';
-import { sortItemsByDateDesc } from '../../utils/data-utils';
 
 export async function getStaticPaths() {
     const projects = hasContentFiles('src/content/projects')
-        ? (await getCollection('projects')).sort(sortItemsByDateDesc)
+        ? await getCollection('projects')
         : [];
     projects.forEach((item) => validateContentId(item.id));
-    const projectCount = projects.length;
-    return projects.map((project, index) => ({
+    return projects.map((project) => ({
         params: { id: project.id },
-        props: {
-            project,
-            prevProject: index + 1 !== projectCount ? projects[index + 1] : null,
-            nextProject: index !== 0 ? projects[index - 1] : null
-        }
+        props: { project }
     }));
 }
 
 type Props = {
     project: CollectionEntry<'projects'>;
-    prevProject: CollectionEntry<'projects'> | null;
-    nextProject: CollectionEntry<'projects'> | null;
 };
 
-const { project, prevProject, nextProject } = Astro.props;
+const { project } = Astro.props;
 const { title, description, seo } = project.data;
 const { Content } = await render(project);
 ---
@@ -43,17 +33,6 @@ const { Content } = await render(project);
             <Content />
         </div>
     </article>
-    {
-        (prevProject || nextProject) && (
-            <div class="mt-12 mb-8 sm:mt-16 sm:mb-10">
-                <h2 class="mb-3 font-sans text-base font-medium text-secondary"><Localized zh="继续阅读" /></h2>
-                <div class="post-list">
-                    {nextProject && <ProjectPreview project={nextProject} headingLevel="h3" />}
-                    {prevProject && <ProjectPreview project={prevProject} headingLevel="h3" />}
-                </div>
-            </div>
-        )
-    }
 </BaseLayout>
 
 <script>
