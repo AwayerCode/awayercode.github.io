@@ -157,6 +157,17 @@ html.dark .article-body img:not([data-lineart='true']):not(.img-loading) {
     animation: article-img-shimmer 1.6s ease-in-out infinite;
 }
 .article-body img.img-loaded { background-color: transparent; }
+.article-body video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    border-radius: 0.75rem;
+    background: #0B0B0C;
+    border: 1px solid color-mix(in srgb, var(--text-main) 10%, transparent);
+    margin: 1.5rem 0 2rem;
+}
 .article-body iframe {
     width: 100%;
     max-width: 100%;
