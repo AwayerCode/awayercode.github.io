@@ -18,9 +18,12 @@ export type Props = {
     description?: string;
     image?: ImageInput | undefined;
     pageType?: 'website' | 'article';
+    markdownUrl?: string;
+    markdownTitle?: string;
+    jsonLd?: Record<string, unknown>;
 };
 
-const { description = '', pageType = 'website' } = Astro.props;
+const { description = '', pageType = 'website', markdownUrl, markdownTitle, jsonLd } = Astro.props;
 const title = [Astro.props.title, siteConfig.title].filter(Boolean).join(' | ');
 const titleEn = [Astro.props.titleEn ?? translate(Astro.props.title ?? ''), siteConfig.title].filter(Boolean).join(' | ');
 const descriptionEn = Astro.props.descriptionEn ?? translate(description);
@@ -82,6 +85,8 @@ function formatCanonicalURL(url: string | URL) {
 <meta name="theme-color" content="#0B0B0C" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="RSS" />
+<link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
+{markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} title={markdownTitle ?? `${title} (Markdown)`} />}
 
 <!-- Page Metadata -->
 <link rel="canonical" href={formatCanonicalURL(canonicalURL)} />
@@ -102,3 +107,4 @@ function formatCanonicalURL(url: string | URL) {
 {description && <meta name="twitter:description" content={description} {...i18n(description, descriptionEn, "content")} />}
 {resolvedImage?.src && <meta name="twitter:image" content={resolvedImage.src} />}
 {resolvedImage?.alt && <meta name="twitter:image:alt" content={resolvedImage.alt} />}
+{jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}

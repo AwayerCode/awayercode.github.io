@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# LLMs index: https://awayercode.github.io/llms.txt
+# Full Markdown corpus: https://awayercode.github.io/llms-full.txt
+Sitemap: https://awayercode.github.io/sitemap-index.xml

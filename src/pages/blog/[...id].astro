@@ -4,7 +4,9 @@ import { type CollectionEntry, getCollection, render } from 'astro:content';
 import { validateContentId } from '../../utils/archive-utils';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
+import siteConfig from '../../data/site-config';
 import { hasContentFiles } from '../../utils/content-files';
+import { formatIsoDate, resolveSiteOrigin } from '../../utils/llms-utils';
 import { slugify } from '../../utils/common-utils';
 import '@fontsource-variable/inter';
 import '../../styles/post.css';
@@ -29,9 +31,37 @@ const { post } = Astro.props;
 const minutes = readingMinutes(post.body);
 const { title, publishDate, updatedDate, excerpt, tags = [], seo } = post.data;
 const { Content, headings } = await render(post);
+const origin = resolveSiteOrigin(Astro.site);
+const articleUrl = `${origin}/blog/${post.id}/`;
+const markdownUrl = `/blog/${post.id}.md`;
+const blogPostingJsonLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    ...(seo?.description ?? excerpt ? { description: seo?.description ?? excerpt } : {}),
+    datePublished: formatIsoDate(publishDate),
+    ...(updatedDate ? { dateModified: formatIsoDate(updatedDate) } : {}),
+    url: articleUrl,
+    inLanguage: 'zh-CN',
+    author: {
+        '@type': 'Person',
+        name: siteConfig.title,
+        url: siteConfig.website
+    },
+    ...(tags.length > 0 ? { keywords: tags } : {})
+};
 ---
 
-<BaseLayout title={seo?.title ?? title} description={seo?.description ?? excerpt} image={seo?.image} pageType="article" showHeader={false}>
+<BaseLayout
+    title={seo?.title ?? title}
+    description={seo?.description ?? excerpt}
+    image={seo?.image}
+    pageType="article"
+    showHeader={false}
+    markdownUrl={markdownUrl}
+    markdownTitle={`${title} (Markdown)`}
+    jsonLd={blogPostingJsonLd}
+>
     <ReadingProgress />
     <article class="relative mb-6 sm:mb-8" data-post-article>
         <header class="mb-8">
