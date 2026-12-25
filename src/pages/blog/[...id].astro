@@ -71,13 +71,16 @@ const { Content, headings } = await render(post);
 <script>
     import { destroyPostReading, initPostReading } from '../../scripts/post-reading';
     import { destroyHeadingAnchors, initHeadingAnchors } from '../../scripts/heading-anchors';
+    import { destroyPostImages, initPostImages } from '../../scripts/post-images';
     document.addEventListener('astro:before-swap', () => {
         destroyPostReading();
         destroyHeadingAnchors();
+        destroyPostImages();
     });
     document.addEventListener('astro:page-load', () => {
         initPostReading();
         initHeadingAnchors();
+        initPostImages();
         const copyArticleButton = document.querySelector<HTMLButtonElement>('.copy-article-button');
         let resetLabel: ReturnType<typeof setTimeout>;
         copyArticleButton?.addEventListener('click', async () => {

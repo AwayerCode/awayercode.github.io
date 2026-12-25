@@ -70,4 +70,46 @@ html:lang(zh-CN) [data-post-article] h1, html:lang(zh-CN) [data-post-article] .a
 }
 [data-post-article] .article-body blockquote p { margin: 0; }
 [data-post-article] .article-body blockquote p + p { margin-top: 0.75em; }
-@media (prefers-reduced-motion: reduce) { .heading-anchor { transition: none; } }
+
+/* Article images: soft theme-aware placeholder + gentle shimmer while loading + smooth fade-in */
+[data-post-article] .article-body img {
+    border-radius: 8px;
+    background-color: color-mix(in srgb, var(--post-ink) 6%, transparent);
+    transition: opacity 0.25s ease-out, background-color 0.25s ease-out;
+}
+[data-post-article] .article-body img.img-loading {
+    color: transparent;
+    opacity: 0.72;
+    background-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--post-ink) 7%, transparent) 50%,
+        transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: post-img-shimmer 1.6s ease-in-out infinite;
+}
+[data-post-article] .article-body img.img-loaded {
+    background-color: transparent;
+}
+@keyframes post-img-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Responsive 16:9 embeds (YouTube / Bilibili iframes) */
+.article-body iframe {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    border: 0;
+    border-radius: 8px;
+    margin-block: 1.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .heading-anchor { transition: none; }
+    [data-post-article] .article-body img { transition: none; }
+    [data-post-article] .article-body img.img-loading { animation: none; background-image: none; opacity: 1; }
+}

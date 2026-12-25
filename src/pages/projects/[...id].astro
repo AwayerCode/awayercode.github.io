@@ -53,3 +53,9 @@ const { Content } = await render(project);
         )
     }
 </BaseLayout>
+
+<script>
+    import { destroyPostImages, initPostImages } from '../../scripts/post-images';
+    document.addEventListener('astro:before-swap', destroyPostImages);
+    document.addEventListener('astro:page-load', initPostImages);
+</script>
