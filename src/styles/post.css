@@ -131,11 +131,25 @@ html:lang(zh-CN) [data-post-article] h1, html:lang(zh-CN) [data-post-article] .a
     display: block;
 }
 
-/* Article images: soft theme-aware placeholder + gentle shimmer while loading + smooth fade-in */
+/* Article images: restrained sizing + soft placeholder + adaptive dark-mode lineart */
 [data-post-article] .article-body img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 340px;
+    margin: 1.5rem auto 2rem;
     border-radius: 8px;
     background-color: color-mix(in srgb, var(--post-ink) 6%, transparent);
     transition: opacity 0.25s ease-out, background-color 0.25s ease-out;
+}
+html:not(.dark) [data-post-article] .article-body img[data-lineart='true'] {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--post-ink) 8%, transparent);
+}
+html.dark [data-post-article] .article-body img[data-lineart='true']:not(.img-loading) {
+    filter: invert(0.955) hue-rotate(180deg) contrast(1.05);
+}
+html.dark [data-post-article] .article-body img:not([data-lineart='true']):not(.img-loading) {
+    filter: brightness(0.9);
 }
 [data-post-article] .article-body img.img-loading {
     color: transparent;
