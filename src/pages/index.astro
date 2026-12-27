@@ -23,7 +23,17 @@ const sectionTitleClass = 'text-xs font-medium tracking-[0.12em] text-muted uppe
 ---
 
 <BaseLayout description={siteConfig.description} showAvatar>
-    <section class="mb-12 last:mb-8 sm:mb-14 sm:last:mb-10">
+    {projects.length > 0 && (
+        <section class="mb-12 sm:mb-14">
+            <div class={sectionHeaderClass}>
+                <h2 class={sectionTitleClass}><Localized zh="项目" /></h2>
+            </div>
+            <div class="post-list">
+                {homeProjects.map((project) => <ProjectPreview project={project} headingLevel="h3" />)}
+            </div>
+        </section>
+    )}
+    <section class="mb-8 sm:mb-10">
         <div class={sectionHeaderClass}>
             <h2 class={sectionTitleClass}><Localized zh="文章" /></h2>
         </div>
@@ -35,14 +45,4 @@ const sectionTitleClass = 'text-xs font-medium tracking-[0.12em] text-muted uppe
             </div>
         ) : <EmptyState message="暂无文章，敬请期待。" />}
     </section>
-    {projects.length > 0 && (
-        <section class="mb-8 sm:mb-10">
-            <div class={sectionHeaderClass}>
-                <h2 class={sectionTitleClass}><Localized zh="项目" /></h2>
-            </div>
-            <div class="post-list">
-                {homeProjects.map((project) => <ProjectPreview project={project} headingLevel="h3" />)}
-            </div>
-        </section>
-    )}
 </BaseLayout>
