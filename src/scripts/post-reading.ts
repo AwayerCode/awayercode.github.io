@@ -1,4 +1,5 @@
 // Reading progress bar and TOC highlighting for blog posts.
+const BOTTOM_EPSILON = 4;
 let cleanup: (() => void) | undefined;
 
 export function destroyPostReading() {
@@ -25,11 +26,23 @@ export function initPostReading() {
         const total = rect.height - window.innerHeight;
         const ratio = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 1;
         if (bar) bar.style.transform = `scaleX(${ratio})`;
+        const scroller = document.scrollingElement ?? document.documentElement;
+        const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+        const last = targets.at(-1);
         let current: string | undefined;
-        const line = window.innerHeight * 0.25;
-        for (const t of targets) {
-            if (t.el.getBoundingClientRect().top <= line) current = t.slug;
-            else break;
+        if (
+            last &&
+            maxScroll > BOTTOM_EPSILON &&
+            scroller.scrollTop >= maxScroll - BOTTOM_EPSILON &&
+            last.el.getBoundingClientRect().top < window.innerHeight
+        ) {
+            current = last.slug;
+        } else {
+            const line = window.innerHeight * 0.25;
+            for (const t of targets) {
+                if (t.el.getBoundingClientRect().top <= line) current = t.slug;
+                else break;
+            }
         }
         for (const link of links) {
             if (current && link.dataset.tocLink === current) link.setAttribute('aria-current', 'location');
@@ -44,14 +57,18 @@ export function initPostReading() {
         if (!link || !el) return;
         event.preventDefault();
         el.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
-        history.replaceState(null, '', `#${encodeURIComponent(link.dataset.tocLink ?? '')}`);
+        history.replaceState(history.state, '', `#${encodeURIComponent(link.dataset.tocLink ?? '')}`);
     };
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : undefined;
+    ro?.observe(article);
 
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     toc?.addEventListener('click', onTocClick);
     update();
     cleanup = () => {
+        ro?.disconnect();
         window.removeEventListener('scroll', schedule);
         window.removeEventListener('resize', schedule);
         toc?.removeEventListener('click', onTocClick);

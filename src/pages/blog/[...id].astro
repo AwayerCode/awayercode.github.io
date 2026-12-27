@@ -76,7 +76,7 @@ const blogPostingJsonLd: Record<string, unknown> = {
                         )
                     }
                     {tags.map((tag) => (
-                        <a class="post-meta-tag" href={`/blog/?tag=${encodeURIComponent(slugify(tag))}`}>{tag}</a>
+                        <a class="post-meta-tag" href={`/tags/${encodeURIComponent(slugify(tag))}/`}>{tag}</a>
                     ))}
                     <span data-reading-time={minutes}><Localized zh={`约 ${minutes} 分钟`} en={`${minutes} min read`} /></span>
                 </div>

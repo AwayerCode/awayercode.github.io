@@ -1,7 +1,9 @@
 ---
 import type { GetStaticPathsOptions, Page } from 'astro';
 import { type CollectionEntry, getCollection } from 'astro:content';
+import BlogArchive from '../../../components/BlogArchive.astro';
 import siteConfig from '../../../data/site-config';
+import type { ArchivePage } from '../../../utils/archive-utils';
 import { hasContentFiles } from '../../../utils/content-files';
 import { getAllTags, getPostsByTag, sortItemsByDateDesc } from '../../../utils/data-utils';
 
@@ -10,17 +12,35 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
         ? (await getCollection('blog')).sort(sortItemsByDateDesc)
         : [];
     const tags = getAllTags(posts);
+    const pageSize = siteConfig.postsPerPage ?? 8;
 
     return tags.flatMap((tag) => {
         const filteredPosts = getPostsByTag(posts, tag.id);
         return paginate(filteredPosts, {
             params: { id: tag.id },
-            pageSize: siteConfig.postsPerPage || 4
+            props: { tag },
+            pageSize
         });
     });
 }
 
-type Props = { page: Page<CollectionEntry<'blog'>> };
+type Props = {
+    page: Page<CollectionEntry<'blog'>>;
+    tag: { id: string; name: string };
+};
 
-return Astro.redirect(`/blog/?tag=${encodeURIComponent(Astro.params.id!)}`);
+const { page, tag } = Astro.props;
+const base = `/tags/${encodeURIComponent(tag.id)}`;
+const tagPageUrl = (num: number) => (num === 1 ? `${base}/` : `${base}/${num}/`);
+const archivePage: ArchivePage<CollectionEntry<'blog'>> = {
+    data: page.data,
+    currentPage: page.currentPage,
+    lastPage: page.lastPage,
+    url: {
+        prev: page.currentPage > 1 ? tagPageUrl(page.currentPage - 1) : undefined,
+        next: page.currentPage < page.lastPage ? tagPageUrl(page.currentPage + 1) : undefined
+    }
+};
 ---
+
+<BlogArchive page={archivePage} activeTag={tag} />

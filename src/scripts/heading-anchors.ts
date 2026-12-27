@@ -44,7 +44,7 @@ export function initHeadingAnchors() {
         event.preventDefault();
         const id = a.dataset.headingAnchor ?? '';
         const url = `${location.origin}${location.pathname}#${encodeURIComponent(id)}`;
-        history.replaceState(null, '', `#${encodeURIComponent(id)}`);
+        history.replaceState(history.state, '', `#${encodeURIComponent(id)}`);
         const ok = await copyText(url);
         a.classList.add('is-copied');
         if (status) status.textContent = ok ? (en() ? 'Link copied' : '链接已复制') : (en() ? 'Copy failed; link is in the address bar' : '复制失败，链接已在地址栏');

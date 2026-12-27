@@ -4,121 +4,81 @@ import { i18n } from '../utils/i18n';
 import type { ArchivePage } from '../utils/archive-utils';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import PostPreview from './PostPreview.astro';
+import Pagination from './Pagination.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { hasContentFiles } from '../utils/content-files';
 import { getAllTags, sortItemsByDateDesc } from '../utils/data-utils';
-import { slugify } from '../utils/common-utils';
-import siteConfig from '../data/site-config';
 
-type Props = { page: ArchivePage<CollectionEntry<'blog'>> };
-const { page } = Astro.props;
-const posts = (await getCollection('blog')).sort(sortItemsByDateDesc);
-const tags = getAllTags(posts);
-const size = siteConfig.postsPerPage ?? 8;
+type ActiveTag = { id: string; name: string };
+type Props = { page: ArchivePage<CollectionEntry<'blog'>>; activeTag?: ActiveTag };
+const { page, activeTag } = Astro.props;
+const allPosts = hasContentFiles('src/content/blog')
+    ? (await getCollection('blog')).sort(sortItemsByDateDesc)
+    : [];
+const tags = getAllTags(allPosts);
+const title = activeTag ? `${activeTag.name} · 文章` : '文章';
+const titleEn = activeTag ? `${activeTag.name} · Posts` : undefined;
+const description = activeTag ? `浏览「${activeTag.name}」标签下的全部文章。` : '浏览全部博客文章。';
+const descriptionEn = activeTag ? `Browse posts tagged ${activeTag.name}.` : undefined;
 ---
 
-<BaseLayout title="文章" description="浏览全部博客文章。" showHeader={false}>
-    <blog-filter data-size={size} data-page={page.currentPage}>
-        <header class="mb-8 sm:mb-10">
-            <h1 class="font-sans text-2xl leading-[1.35] font-semibold sm:text-[28px]"><Localized zh="文章" /></h1>
-            {tags.length > 0 && <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="标签筛选" {...i18n("标签筛选", undefined, "aria-label")}>
-                <button type="button" class="tag-chip" data-tag-all aria-pressed="true">
-                    <Localized zh="全部" en="All" />
-                </button>
-                {tags.map(tag => <button type="button" class="tag-chip" data-tag={tag.id} aria-pressed="false">
-                    <span>{tag.name}</span>
-                </button>)}
-            </div>}
-        </header>
-        <p data-status class="sr-only" role="status" aria-live="polite"></p>
-        <div class="post-list">
-            {posts.map((post, index) => <div data-post data-tags={JSON.stringify((post.data.tags ?? []).map(slugify))} hidden={index < (page.currentPage - 1) * size || index >= page.currentPage * size}>
-                <PostPreview post={post} />
-            </div>)}
-        </div>
-        <div data-empty hidden={posts.length > 0} class="rounded-lg border border-dashed border-main/15 px-5 py-6 text-sm leading-normal text-secondary"><Localized zh="暂无文章，敬请期待。" /></div>
-        <nav data-pagination class="mt-10 mb-8 flex items-center gap-5 text-sm sm:mb-10" aria-label="文章分页" {...i18n("文章分页", undefined, "aria-label")} hidden={page.lastPage <= 1}>
-            <button type="button" data-prev class="cursor-pointer disabled:opacity-40"><Localized zh="上一页" en="Previous" /></button>
-            <span data-page-label></span>
-            <button type="button" data-next class="cursor-pointer disabled:opacity-40"><Localized zh="下一页" en="Next" /></button>
-        </nav>
-    </blog-filter>
+<BaseLayout title={title} titleEn={titleEn} description={description} descriptionEn={descriptionEn} showHeader={false}>
+    <header class="mb-8 sm:mb-10">
+        <h1 class="font-sans text-2xl leading-[1.35] font-semibold sm:text-[28px]"><Localized zh="文章" /></h1>
+        {tags.length > 0 && <nav class="mt-4 flex flex-wrap gap-2" aria-label="标签筛选" {...i18n("标签筛选", undefined, "aria-label")}>
+            <a href="/blog/" class="tag-chip" data-tag-all aria-current={!activeTag ? 'page' : undefined}>
+                <Localized zh="全部" en="All" />
+            </a>
+            {tags.map(tag => <a
+                href={`/tags/${encodeURIComponent(tag.id)}/`}
+                class="tag-chip"
+                data-tag={tag.id}
+                aria-current={activeTag?.id === tag.id ? 'page' : undefined}
+            >
+                <span>{tag.name}</span>
+            </a>)}
+        </nav>}
+    </header>
+    {page.data.length > 0 ? (
+        <>
+            <div class="post-list">
+                {page.data.map((post) => <PostPreview post={post} />)}
+            </div>
+            {page.lastPage > 1 && <Pagination page={page} class="mt-10 mb-8 sm:mt-12 sm:mb-10" />}
+        </>
+    ) : (
+        <div class="rounded-lg border border-dashed border-main/15 px-5 py-6 text-sm leading-normal text-secondary"><Localized zh="暂无文章，敬请期待。" /></div>
+    )}
 </BaseLayout>
 
 <style>
-    blog-filter { display: block; }
-    .tag-chip { display: inline-flex; align-items: center; padding: 3px 9px; max-width: 100%; border: 1px solid transparent; border-radius: 6px; color: var(--secondary); background: var(--bg-muted); font-family: inherit; font-size: 13.5px; line-height: 20px; cursor: pointer; transition: color 150ms, background-color 150ms, border-color 150ms; }
+    .tag-chip { display: inline-flex; align-items: center; padding: 3px 9px; max-width: 100%; border: 1px solid transparent; border-radius: 6px; color: var(--secondary); background: var(--bg-muted); font-family: inherit; font-size: 13.5px; line-height: 20px; text-decoration: none; cursor: pointer; transition: color 150ms, background-color 150ms, border-color 150ms; }
     .tag-chip span { overflow-wrap: anywhere; text-align: left; }
-    .tag-chip[aria-pressed='true'] { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
+    .tag-chip[aria-current='page'] { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
     @media (hover: hover) {
         .tag-chip:hover { background: color-mix(in srgb, var(--text-main) 12%, var(--bg-main)); color: var(--text-main); }
-        .tag-chip[aria-pressed='true']:hover { background: color-mix(in srgb, var(--text-main) 82%, var(--bg-main)); color: var(--bg-main); }
+        .tag-chip[aria-current='page']:hover { background: color-mix(in srgb, var(--text-main) 82%, var(--bg-main)); color: var(--bg-main); }
     }
     .tag-chip:focus-visible { outline: 2px solid var(--text-main); outline-offset: 3px; }
-    [hidden] { display: none !important; }
     @media (prefers-reduced-motion: reduce) { .tag-chip { transition: none; } }
 </style>
 
 <script>
-    class BlogFilter extends HTMLElement {
-        connectedCallback() {
-            const allChip = this.querySelector<HTMLButtonElement>('[data-tag-all]');
-            const chips = [...this.querySelectorAll<HTMLButtonElement>('[data-tag]')];
-            const posts = [...this.querySelectorAll<HTMLElement>('[data-post]')];
-            const size = Number(this.dataset.size);
-            let selected: string | undefined;
-            let current = 1;
-            const prev = this.querySelector<HTMLButtonElement>('[data-prev]')!;
-            const next = this.querySelector<HTMLButtonElement>('[data-next]')!;
-            const render = () => {
-                const matches = posts.filter(post => !selected || JSON.parse(post.dataset.tags!).includes(selected));
-                const total = Math.max(1, Math.ceil(matches.length / size));
-                current = Math.max(1, Math.min(current, total));
-                const visible = new Set(matches.slice((current - 1) * size, current * size));
-                posts.forEach(post => post.hidden = !visible.has(post));
-                allChip?.setAttribute('aria-pressed', String(!selected));
-                chips.forEach(chip => chip.setAttribute('aria-pressed', String(selected === chip.dataset.tag)));
-                this.querySelector<HTMLElement>('[data-empty]')!.hidden = matches.length > 0;
-                this.querySelector<HTMLElement>('[data-pagination]')!.hidden = total <= 1;
-                this.querySelector('[data-page-label]')!.textContent = `${current} / ${total}`;
-                this.querySelector('[data-status]')!.textContent = `${matches.length} ${document.documentElement.lang.startsWith('zh') ? '篇文章' : matches.length === 1 ? 'post' : 'posts'}`;
-                prev.disabled = current === 1;
-                next.disabled = current === total;
-            };
-            const restore = () => {
-                const params = new URLSearchParams(location.search);
-                selected = params.getAll('tag').find(tag => chips.some(chip => chip.dataset.tag === tag));
-                current = Number(params.get('page') ?? location.pathname.match(/\/page\/(\d+)/)?.[1]) || 1;
-                render();
-            };
-            const update = () => {
-                const url = new URL(location.href);
-                url.pathname = '/blog/';
-                url.searchParams.delete('tag');
-                url.searchParams.delete('page');
-                if (selected) url.searchParams.set('tag', selected);
-                if (current > 1) url.searchParams.set('page', String(current));
-                history.pushState(null, '', url);
-                render();
-            };
-            allChip?.addEventListener('click', () => {
-                selected = undefined;
-                current = 1;
-                update();
-            });
-            chips.forEach(chip => chip.addEventListener('click', () => {
-                const tag = chip.dataset.tag!;
-                selected = selected === tag ? undefined : tag;
-                current = 1;
-                update();
-            }));
-            prev.addEventListener('click', () => { current--; update(); });
-            next.addEventListener('click', () => { current++; update(); });
-            this.abort = new AbortController();
-            window.addEventListener('popstate', restore, { signal: this.abort.signal });
-            restore();
-        }
-        abort?: AbortController;
-        disconnectedCallback() { this.abort?.abort(); }
+    import { navigate } from 'astro:transitions/client';
+
+    function redirectLegacyTagQuery() {
+        if (location.pathname !== '/blog/' && location.pathname !== '/blog') return;
+        const params = new URLSearchParams(location.search);
+        const rawTag = params.get('tag');
+        if (!rawTag) return;
+        const match = [...document.querySelectorAll<HTMLAnchorElement>('[data-tag]')].find(
+            (el) => el.dataset.tag === rawTag
+        );
+        const href = match?.getAttribute('href');
+        if (!href) return;
+        if (history.state) navigate(href, { history: 'replace' });
+        else location.replace(href);
     }
-    if (!customElements.get('blog-filter')) customElements.define('blog-filter', BlogFilter);
+
+    document.addEventListener('astro:page-load', redirectLegacyTagQuery);
 </script>

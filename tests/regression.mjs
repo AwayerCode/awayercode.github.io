@@ -61,32 +61,28 @@ try {
     }
     const labels = ['C++', 'C#', '写作', '技术', 'AI 技术', 'AI 产品', '🔥', '~63-2b-2b'];
     labels.forEach((label, i) => entry('blog', `tag-${i}`, `UniqueTag${i}End`, [label]));
+    for (let i = 1; i <= 9; i++) entry('blog', `paged-tag-${i}`, `PagedTagPost${i}`, ['PagedTag']);
     build();
     for (const collection of ['blog', 'projects']) {
         assert.match(read(`${collection}/2/index.html`), new RegExp(`Body of ${collection} numeric`));
         assert.match(read(`${collection}/topic/nested/index.html`), new RegExp(`Body of ${collection} nested`));
         const pageTwo = read(`${collection}/page/2/index.html`);
+        assert.match(pageTwo, /aria-label="分页"/);
+        assert.match(pageTwo, /data-i18n-en="Page 2 of/);
+        assert.match(pageTwo, new RegExp(`href="/${collection}/"`));
         if (collection === 'blog') {
-            assert.match(pageTwo, /aria-label="文章分页"/);
-            assert.match(pageTwo, /data-page="2"/);
-            assert.match(pageTwo, /data-prev/);
-            assert.match(pageTwo, /data-next/);
-            assert.equal([...pageTwo.matchAll(/data-post(?:\s|>)/g)].length, 19);
-        } else {
-            assert.match(pageTwo, /aria-label="分页"/);
-            assert.match(pageTwo, /data-i18n-en="Page 2 of/);
-            assert.match(pageTwo, new RegExp(`href="/${collection}/"`));
+            assert.equal([...pageTwo.matchAll(/class="post-row\b/g)].length, 8);
         }
         assert.match(nav(pageTwo, `/${collection}`), /aria-current="location"/);
         assert.match(nav(read(`${collection}/topic/nested/index.html`), `/${collection}`), /aria-current="location"/);
         assert.match(nav(read(`${collection}/index.html`), `/${collection}`), /aria-current="page"/);
     }
     const tocFile = join(temp, 'src/content/blog/toc-fixture.md');
-    writeFileSync(tocFile, '---\ntitle: "TOC fixture"\nexcerpt: "FixtureExcerptOnlyForMetaAndLlms"\npublishDate: 2026-05-23\n---\n\n## 第一部分\n\nA\n\n### 子节 Detail\n\nB\n\n#### Too deep\n\nC\n');
+    writeFileSync(tocFile, '---\ntitle: "TOC fixture"\nexcerpt: "FixtureExcerptOnlyForMetaAndLlms"\npublishDate: 2026-05-23T12:00:00Z\n---\n\n## 第一部分\n\nA\n\n### 子节 Detail\n\nB\n\n#### Too deep\n\nC\n');
     build();
     const blogListHtml = read('blog/index.html');
     assert.match(blogListHtml, /class="post-list"/);
-    assert.match(blogListHtml, /<button[^>]*data-tag-all[^>]*aria-pressed="true"[^>]*>[\s\S]*?全部/);
+    assert.match(blogListHtml, /<a[^>]*href="\/blog\/"[^>]*data-tag-all[^>]*aria-current="page"[^>]*>[\s\S]*?全部/);
     assert.match(blogListHtml, /class="post-row\b[^>]*>[\s\S]*?>\s*TOC fixture\s*<[\s\S]*?>\s*2026-05-23\s*<\/time>/);
     assert.doesNotMatch(blogListHtml, /FixtureExcerptOnlyForMetaAndLlms/, 'Blog list must not render post excerpts');
     assert.doesNotMatch(read('index.html'), /FixtureExcerptOnlyForMetaAndLlms/, 'Homepage post list must not render post excerpts');
@@ -145,12 +141,161 @@ try {
     assert.doesNotMatch(read('index.html'), /查看全部文章/);
     assert.doesNotMatch(read('index.html'), /查看全部项目|View all projects/);
     const tagDirs = readdirSync(join(temp, 'dist/tags'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
-    assert.equal(tagDirs.length, labels.length);
-    for (const dir of tagDirs) {
-        const redirect = read(`tags/${dir.name}/index.html`);
-        assert.ok(redirect.includes(`/blog/?tag=${encodeURIComponent(dir.name)}`), `Wrong tag redirect: ${dir.name}`);
-        assert.ok(read('blog/index.html').includes(`data-tag="${dir.name}"`), `Missing filter: ${dir.name}`);
-        assert.doesNotMatch(redirect, /UniqueTag\d+End/);
+    assert.equal(tagDirs.length, labels.length + 1);
+    const { slugify } = await import(new URL('../src/utils/common-utils.ts', import.meta.url));
+    for (let i = 0; i < labels.length; i++) {
+        const tagId = slugify(labels[i]);
+        const encoded = encodeURIComponent(tagId);
+        const tagHtml = read(`tags/${tagId}/index.html`);
+        assert.doesNotMatch(tagHtml, /http-equiv="refresh"/i, `Tag page must be static HTML, not a redirect: ${tagId}`);
+        assert.match(tagHtml, new RegExp(`UniqueTag${i}End`), `Tag page missing matching post: ${tagId}`);
+        const otherIndex = (i + 1) % labels.length;
+        assert.doesNotMatch(tagHtml, new RegExp(`UniqueTag${otherIndex}End`), `Tag page leaked unrelated post: ${tagId}`);
+        assert.match(tagHtml, new RegExp(`<a[^>]*href="/tags/${encoded.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/"[^>]*data-tag="${tagId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*aria-current="page"`));
+        assert.doesNotMatch(tagHtml, /data-tag-all[^>]*aria-current="page"/);
+        assert.match(tagHtml, new RegExp(`<link rel="canonical" href="https://awayercode\\.github\\.io/tags/${encoded.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/"`));
+        assert.match(nav(tagHtml, '/blog'), /aria-current="location"/);
+        assert.ok(blogListHtml.includes(`href="/tags/${encoded}/"`), `Blog list missing tag link: ${tagId}`);
+        const postHtml = read(`blog/tag-${i}/index.html`);
+        assert.ok(postHtml.includes(`class="post-meta-tag" href="/tags/${encoded}/"`), `Post page tag link wrong: ${tagId}`);
+    }
+    const pagedTagPage1 = read('tags/pagedtag/index.html');
+    const pagedTagPage2 = read('tags/pagedtag/2/index.html');
+    assert.equal([...pagedTagPage1.matchAll(/class="post-row\b/g)].length, 8);
+    assert.equal([...pagedTagPage2.matchAll(/class="post-row\b/g)].length, 1);
+    assert.match(pagedTagPage1, /href="\/tags\/pagedtag\/2\/"/);
+    assert.match(pagedTagPage2, /href="\/tags\/pagedtag\/"/);
+    assert.match(pagedTagPage2, /data-tag="pagedtag"[^>]*aria-current="page"/);
+
+    // Verify no history.pushState(null / history.replaceState(null remains in client scripts.
+    for (const rel of ['src/components/BlogArchive.astro', 'src/scripts/post-reading.ts', 'src/scripts/heading-anchors.ts']) {
+        const src = readFileSync(join(root, rel), 'utf8');
+        assert.doesNotMatch(src, /history\.(?:pushState|replaceState)\(\s*null\b/, `${rel} must not wipe history.state with null`);
+    }
+
+    // Verify post-reading.ts bottom-scroll TOC highlight, short-article guard, ResizeObserver cleanup, and history.state preservation.
+    {
+        const { initPostReading, destroyPostReading } = await import(new URL('../src/scripts/post-reading.ts', import.meta.url));
+        const listeners = new Map();
+        let scrollTop = 0;
+        let scrollHeight = 2000;
+        let clientHeight = 800;
+        let headingTops = { first: -400, second: 100, last: 500 };
+        let observed = null;
+        let disconnected = false;
+        let resizeCb = null;
+        const makeLink = (slug) => {
+            const attrs = new Map();
+            return {
+                dataset: { tocLink: slug },
+                closest: () => null,
+                setAttribute: (k, v) => attrs.set(k, v),
+                removeAttribute: (k) => attrs.delete(k),
+                getAttribute: (k) => attrs.get(k) ?? null
+            };
+        };
+        const tocLinks = [makeLink('first'), makeLink('second'), makeLink('last')];
+        tocLinks.forEach((l) => { l.closest = () => l; });
+        const headings = Object.fromEntries(
+            ['first', 'second', 'last'].map((slug) => [
+                slug,
+                {
+                    getBoundingClientRect: () => ({ top: headingTops[slug] }),
+                    scrollIntoView: () => {}
+                }
+            ])
+        );
+        const articleEl = { getBoundingClientRect: () => ({ top: -scrollTop, height: scrollHeight }) };
+        const barEl = { style: { transform: '' } };
+        let tocClickHandler;
+        const tocEl = {
+            addEventListener: (ev, fn) => { if (ev === 'click') tocClickHandler = fn; },
+            removeEventListener: (ev, fn) => { if (ev === 'click' && tocClickHandler === fn) tocClickHandler = undefined; }
+        };
+        const scroller = {
+            get scrollHeight() { return scrollHeight; },
+            get clientHeight() { return clientHeight; },
+            get scrollTop() { return scrollTop; }
+        };
+        const savedState = { index: 2, scrollX: 0, scrollY: 120 };
+        const replaceCalls = [];
+        const prevGlobals = {
+            window: globalThis.window,
+            document: globalThis.document,
+            history: globalThis.history,
+            ResizeObserver: globalThis.ResizeObserver,
+            requestAnimationFrame: globalThis.requestAnimationFrame,
+            cancelAnimationFrame: globalThis.cancelAnimationFrame
+        };
+        try {
+            globalThis.window = {
+                innerHeight: 800,
+                matchMedia: () => ({ matches: true }),
+                addEventListener: (ev, fn) => listeners.set(ev, fn),
+                removeEventListener: (ev) => listeners.delete(ev)
+            };
+            globalThis.document = {
+                scrollingElement: scroller,
+                documentElement: scroller,
+                querySelector: (sel) => sel === '[data-post-article]' ? articleEl : sel === '[data-reading-progress]' ? barEl : sel === '[data-post-toc]' ? tocEl : null,
+                querySelectorAll: (sel) => sel === '[data-toc-link]' ? tocLinks : [],
+                getElementById: (id) => headings[id] ?? null
+            };
+            globalThis.history = {
+                state: savedState,
+                replaceState: (state, title, url) => { replaceCalls.push({ state, title, url }); }
+            };
+            const rafQueue = [];
+            const flushRaf = () => { while (rafQueue.length) rafQueue.shift()(); };
+            globalThis.ResizeObserver = class {
+                constructor(cb) { resizeCb = cb; }
+                observe(el) { observed = el; }
+                disconnect() { disconnected = true; }
+            };
+            globalThis.requestAnimationFrame = (cb) => { rafQueue.push(cb); return rafQueue.length; };
+            globalThis.cancelAnimationFrame = () => { rafQueue.length = 0; };
+
+            initPostReading();
+            assert.equal(observed, articleEl, 'ResizeObserver must observe article');
+            // Mid-page: second heading is <= 25% viewport (100 <= 200), last is at 500 -> second highlighted.
+            assert.equal(tocLinks[1].getAttribute('aria-current'), 'location');
+            assert.equal(tocLinks[2].getAttribute('aria-current'), null);
+
+            // Scrolled to bottom (within 4px epsilon), last heading still below 25% (500 < 800) -> last highlighted.
+            scrollTop = scrollHeight - clientHeight - 2;
+            listeners.get('scroll')();
+            flushRaf();
+            assert.equal(tocLinks[2].getAttribute('aria-current'), 'location');
+            assert.equal(tocLinks[1].getAttribute('aria-current'), null);
+
+            // ResizeObserver callback recomputes when layout shifts.
+            scrollTop = 100;
+            resizeCb();
+            flushRaf();
+            assert.equal(tocLinks[1].getAttribute('aria-current'), 'location');
+
+            // Short article (maxScroll <= 4): must NOT falsely trigger bottom highlight on last heading.
+            scrollHeight = 800;
+            scrollTop = 0;
+            headingTops = { first: 80, second: 300, last: 500 };
+            listeners.get('scroll')();
+            flushRaf();
+            assert.equal(tocLinks[0].getAttribute('aria-current'), 'location');
+            assert.equal(tocLinks[2].getAttribute('aria-current'), null);
+
+            // Clicking a TOC link must preserve history.state instead of replacing with null.
+            let prevented = false;
+            tocClickHandler({ target: tocLinks[2], preventDefault: () => { prevented = true; } });
+            assert.equal(prevented, true);
+            assert.equal(replaceCalls.length, 1);
+            assert.deepEqual(replaceCalls[0].state, savedState);
+            assert.equal(replaceCalls[0].url, '#last');
+
+            destroyPostReading();
+            assert.equal(disconnected, true, 'destroyPostReading must disconnect ResizeObserver');
+        } finally {
+            Object.assign(globalThis, prevGlobals);
+        }
     }
     assert.match(read('rss.xml'), /https:\/\/awayercode.github.io\/blog\/topic\/nested\//);
     assert.doesNotMatch(read('sitemap-0.xml'), /example\.com/);
