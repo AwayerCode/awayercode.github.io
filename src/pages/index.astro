@@ -18,12 +18,13 @@ const hasProjectFiles = hasContentFiles('src/content/projects');
 const projects = hasProjectFiles ? (await getCollection('projects')).sort(sortItemsByDateDesc) : [];
 const featuredProjects = projects.filter(({ data }) => data.isFeatured);
 const homeProjects = featuredProjects.length > 0 ? featuredProjects : projects.slice(0, siteConfig.projectsPerPage || 8);
-const sectionTitleClass = 'text-base font-medium text-secondary';
+const sectionHeaderClass = 'mb-1 flex items-baseline justify-between gap-4 border-b border-main/12 pb-2.5';
+const sectionTitleClass = 'text-xs font-medium tracking-[0.12em] text-muted uppercase';
 ---
 
 <BaseLayout description={siteConfig.description} showAvatar>
-    <section class="mb-12 last:mb-8 sm:last:mb-10">
-        <div class="mb-3 flex items-baseline justify-between gap-4">
+    <section class="mb-12 last:mb-8 sm:mb-14 sm:last:mb-10">
+        <div class={sectionHeaderClass}>
             <h2 class={sectionTitleClass}><Localized zh="文章" /></h2>
         </div>
         {posts.length > 0 ? (
@@ -36,7 +37,7 @@ const sectionTitleClass = 'text-base font-medium text-secondary';
     </section>
     {projects.length > 0 && (
         <section class="mb-8 sm:mb-10">
-            <div class="mb-3 flex items-baseline justify-between gap-4">
+            <div class={sectionHeaderClass}>
                 <h2 class={sectionTitleClass}><Localized zh="项目" /></h2>
             </div>
             <div class="post-list">
